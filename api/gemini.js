@@ -1,8 +1,6 @@
 // Vercel Serverless Function — proxy AI Gemini untuk AGRO-LESTARI KUWUS
-// Runtime: Node.js (Vercel default)
-// Endpoint: POST /api/gemini  body JSON: { imageBase64: string, plant: string }
-
-export const config = { runtime: 'nodejs' };
+// Body parser Vercel dimatikan (bodyParser: false) karena foto base64 bisa > 1MB default limit.
+// Kita baca stream manual dengan batas aman 5MB.
 
 const ALLOWED_PLANTS = {
     cabai: 'Cabai (Capsicum annuum)',
@@ -13,8 +11,12 @@ const ALLOWED_PLANTS = {
 };
 
 const RATE_LIMIT = 15;
-const RATE_WINDOW_MS = 60_000;
+const RATE_WINDOW_MS = 60000;
+const MAX_BYTES = 5 * 1024 * 1024; // 5MB
 const buckets = new Map();
+
+// Matikan body parser bawaan Vercel agar kita bisa baca stream sendiri
+module.exports.config = { api: { bodyParser: false } };
 
 function rateLimited(ip) {
     const now = Date.now();
@@ -24,38 +26,56 @@ function rateLimited(ip) {
     return b.count > RATE_LIMIT;
 }
 
-function cors(res) {
+function setCors(res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
 
 function send(res, status, payload) {
-    cors(res);
-    res.status(status).json(payload);
+    setCors(res);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.status(status).end(JSON.stringify(payload));
+}
+
+function readBody(req) {
+    return new Promise(function (resolve, reject) {
+        const chunks = [];
+        let total = 0;
+        req.on('data', function (chunk) {
+            total += chunk.length;
+            if (total > MAX_BYTES) {
+                reject(new Error('PayloadTooLarge'));
+                req.destroy();
+                return;
+            }
+            chunks.push(chunk);
+        });
+        req.on('end', function () {
+            try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+            catch (e) { reject(new Error('JSON parse error: ' + e.message)); }
+        });
+        req.on('error', reject);
+    });
 }
 
 async function callGemini(apiKey, imageBase64, plantLabel) {
     const prompt =
         'Kamu adalah ahli fitopatologi (penyakit tanaman) Indonesia yang sangat ketat. ' +
-        'LANGKAH PERTAMA — WAJIB: periksa apakah gambar yang diberikan benar-benar menampilkan daun tanaman ' +
+        'LANGKAH PERTAMA WAJIB: periksa apakah gambar benar-benar menampilkan daun tanaman ' +
         plantLabel + ' secara jelas. ' +
-        'Jika gambar adalah benda selain tanaman (elektronik, hewan, manusia, makanan, gedung, dll), ' +
+        'Jika gambar adalah benda selain tanaman (elektronik, hewan, manusia, makanan, gedung, layar komputer, dll), ' +
         'atau foto terlalu gelap, buram, atau tidak ada daun sama sekali, ' +
-        'LANGSUNG kembalikan {"status":"invalid","name":"Bukan Daun Tanaman","cause":"","desc":"Foto tidak menampilkan daun tanaman. Silakan ambil foto daun tanaman secara langsung dari jarak 10-20 cm dengan cahaya yang cukup.","tips":[]}. ' +
-        'JANGAN memberikan diagnosis penyakit pada foto bukan tanaman dalam kondisi apapun. ' +
-        'LANGKAH KEDUA — hanya jika terbukti daun tanaman: analisis gejala. ' +
-        'Jawab HANYA dengan JSON valid tanpa penjelasan tambahan: ' +
-        '{"status":"healthy|yellow|brown","name":"nama diagnosis","cause":"penyebab","desc":"3-4 kalimat gejala","tips":["saran 1","saran 2","saran 3"]}.';
+        'kembalikan HANYA: {"status":"invalid","name":"Bukan Daun Tanaman","cause":"","desc":"Foto tidak menampilkan daun tanaman. Silakan foto langsung ke daun dari jarak 10-20 cm.","tips":[]}. ' +
+        'Jangan diagnosis benda bukan tanaman. ' +
+        'LANGKAH KEDUA hanya jika terbukti ada daun: analisis gejala penyakit. ' +
+        'Balas HANYA JSON valid: {"status":"healthy|yellow|brown","name":"nama penyakit","cause":"patogen","desc":"gejala 3-4 kalimat","tips":["saran1","saran2","saran3"]}.';
 
-    const response = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+    const geminiRes = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + apiKey,
         {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: [{ parts: [
                     { text: prompt },
@@ -66,52 +86,70 @@ async function callGemini(apiKey, imageBase64, plantLabel) {
         }
     );
 
-    if (!response.ok) throw new Error('Gemini upstream error: ' + response.status);
+    if (!geminiRes.ok) {
+        const errText = await geminiRes.text().catch(function () { return ''; });
+        throw new Error('Gemini ' + geminiRes.status + ': ' + errText.slice(0, 200));
+    }
 
-    const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    if (!text) throw new Error('Empty Gemini response');
+    const data = await geminiRes.json();
+    const text = (
+        data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts &&
+        data.candidates[0].content.parts[0] &&
+        data.candidates[0].content.parts[0].text
+    ) || '';
+
+    if (!text) throw new Error('Respons Gemini kosong');
 
     const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
     const match = cleaned.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error('Bad Gemini format');
+    if (!match) throw new Error('Format JSON Gemini tidak dikenali');
 
     const ai = JSON.parse(match[0]);
-    if (!ai?.status) throw new Error('Invalid Gemini JSON');
+    if (!ai || typeof ai.status !== 'string') throw new Error('JSON Gemini tidak valid');
 
     return {
         status: ai.status,
-        name: String(ai.name || ''),
-        cause: String(ai.cause || ''),
-        desc: String(ai.desc || ''),
-        tips: Array.isArray(ai.tips) ? ai.tips.map(String) : []
+        name:  typeof ai.name  === 'string' ? ai.name  : '',
+        cause: typeof ai.cause === 'string' ? ai.cause : '',
+        desc:  typeof ai.desc  === 'string' ? ai.desc  : '',
+        tips:  Array.isArray(ai.tips) ? ai.tips.map(String) : []
     };
 }
 
-export default async function handler(req, res) {
-    if (req.method === 'OPTIONS') { cors(res); res.status(204).end(); return; }
-    if (req.method !== 'POST') { send(res, 405, { ok: false, message: 'Gunakan metode POST.' }); return; }
+module.exports = async function handler(req, res) {
+    if (req.method === 'OPTIONS') { setCors(res); res.status(204).end(); return; }
+    if (req.method !== 'POST')   { send(res, 405, { ok: false, message: 'Method not allowed.' }); return; }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) { send(res, 503, { ok: false, message: 'Server AI belum dikonfigurasi.' }); return; }
+    if (!apiKey) { send(res, 503, { ok: false, message: 'GEMINI_API_KEY belum dikonfigurasi.' }); return; }
 
-    const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-    if (rateLimited(ip)) { send(res, 429, { ok: false, message: 'Terlalu banyak permintaan. Tunggu sebentar.' }); return; }
+    const ip = ((req.headers['x-forwarded-for'] || '') + '').split(',')[0].trim() || 'unknown';
+    if (rateLimited(ip)) { send(res, 429, { ok: false, message: 'Terlalu banyak permintaan. Tunggu 1 menit.' }); return; }
+
+    let body;
+    try {
+        body = await readBody(req);
+    } catch (err) {
+        const msg = err && err.message ? err.message : 'read error';
+        if (msg === 'PayloadTooLarge') { send(res, 413, { ok: false, message: 'Foto terlalu besar. Gunakan foto dengan resolusi lebih kecil.' }); return; }
+        send(res, 400, { ok: false, message: 'Body tidak valid: ' + msg }); return;
+    }
+
+    const imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
+    const plant = typeof body.plant === 'string' ? body.plant.trim() : '';
+
+    if (!imageBase64 || imageBase64.length < 500) { send(res, 400, { ok: false, message: 'Data foto tidak valid atau kosong.' }); return; }
+    if (!Object.prototype.hasOwnProperty.call(ALLOWED_PLANTS, plant)) { send(res, 400, { ok: false, message: 'Jenis tanaman tidak dikenali: ' + plant }); return; }
 
     try {
-        const body = req.body || {};
-        const imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
-        const plant = typeof body.plant === 'string' ? body.plant : '';
-
-        if (imageBase64.length < 500) { send(res, 400, { ok: false, message: 'Data foto tidak valid.' }); return; }
-        if (!Object.prototype.hasOwnProperty.call(ALLOWED_PLANTS, plant)) {
-            send(res, 400, { ok: false, message: 'Jenis tanaman tidak dikenali.' }); return;
-        }
-
         const ai = await callGemini(apiKey, imageBase64, ALLOWED_PLANTS[plant]);
-        send(res, 200, { ok: true, ai });
+        send(res, 200, { ok: true, ai: ai });
     } catch (err) {
-        console.error('gemini proxy error:', err?.message);
-        send(res, 502, { ok: false, message: 'Server AI gagal memproses. Coba lagi.' });
+        const msg = err && err.message ? err.message : 'Unknown error';
+        console.error('[gemini-proxy]', msg);
+        send(res, 502, { ok: false, message: 'Server AI error: ' + msg });
     }
-}
+};
