@@ -7,7 +7,10 @@ const ALLOWED_PLANTS = {
     tomat: 'Tomat (Solanum lycopersicum)',
     padi: 'Padi (Oryza sativa)',
     jagung: 'Jagung (Zea mays)',
-    sawi: 'Sawi / sayuran daun (Brassica juncea)'
+    sawi: 'Sawi / sayuran daun (Brassica juncea)',
+    cengkeh: 'Cengkeh (Syzygium aromaticum)',
+    cokelat: 'Kakao / Cokelat (Theobroma cacao)',
+    porang: 'Porang (Amorphophallus muelleri)'
 };
 
 const RATE_LIMIT = 15;
@@ -141,6 +144,66 @@ async function callGemini(apiKey, imageBase64, plantLabel) {
     throw lastErr || new Error('Semua model Gemini tidak tersedia');
 }
 
+async function callGeminiIdentifikasi(apiKey, imageBase64) {
+    const prompt =
+        'Kamu adalah asisten AI serbaguna yang sangat teliti. ' +
+        'Lihat gambar yang diberikan dan identifikasi APA yang ada di foto ini. ' +
+        'Bisa berupa tanaman, hewan, buah, benda, makanan, pemandangan, atau apapun. ' +
+        'Balas HANYA dengan JSON valid berikut (tanpa penjelasan tambahan): ' +
+        '{"kategori":"tanaman|hewan|buah|makanan|benda|manusia|pemandangan|lainnya",' +
+        '"nama":"nama umum dalam Bahasa Indonesia",' +
+        '"nama_ilmiah":"nama ilmiah jika ada, kosong jika tidak ada",' +
+        '"deskripsi":"penjelasan singkat 2-3 kalimat tentang apa ini",' +
+        '"manfaat":"manfaat atau kegunaan utamanya dalam 1-2 kalimat",' +
+        '"perawatan":"tips perawatan jika tanaman/hewan, atau catatan penting jika benda, dalam 1-2 kalimat"}. ' +
+        'Jika foto sangat buram atau tidak bisa diidentifikasi, gunakan kategori "lainnya" dan nama "Tidak dapat diidentifikasi".';
+
+    const models = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
+    let lastErr = null;
+
+    for (const model of models) {
+        try {
+            const geminiRes = await fetch(
+                'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [
+                            { text: prompt },
+                            { inline_data: { mime_type: 'image/jpeg', data: imageBase64 } }
+                        ]}],
+                        generationConfig: { temperature: 0.3, maxOutputTokens: 600 }
+                    })
+                }
+            );
+            if (geminiRes.status === 503) { lastErr = new Error('Model ' + model + ' overload'); continue; }
+            if (!geminiRes.ok) { lastErr = new Error('HTTP ' + geminiRes.status); continue; }
+
+            const data = await geminiRes.json();
+            const text = (data.candidates && data.candidates[0] && data.candidates[0].content &&
+                data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+                data.candidates[0].content.parts[0].text) || '';
+            if (!text) { lastErr = new Error('Respons kosong dari ' + model); continue; }
+
+            const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const match = cleaned.match(/\{[\s\S]*\}/);
+            if (!match) { lastErr = new Error('Format JSON tidak ditemukan'); continue; }
+
+            const r = JSON.parse(match[0]);
+            return {
+                kategori: typeof r.kategori === 'string' ? r.kategori : 'lainnya',
+                nama: typeof r.nama === 'string' ? r.nama : 'Tidak diketahui',
+                nama_ilmiah: typeof r.nama_ilmiah === 'string' ? r.nama_ilmiah : '',
+                deskripsi: typeof r.deskripsi === 'string' ? r.deskripsi : '',
+                manfaat: typeof r.manfaat === 'string' ? r.manfaat : '',
+                perawatan: typeof r.perawatan === 'string' ? r.perawatan : ''
+            };
+        } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('Semua model tidak tersedia');
+}
+
 module.exports = async function handler(req, res) {
     if (req.method === 'OPTIONS') { setCors(res); res.status(204).end(); return; }
     if (req.method !== 'POST')   { send(res, 405, { ok: false, message: 'Method not allowed.' }); return; }
@@ -162,13 +225,21 @@ module.exports = async function handler(req, res) {
 
     const imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
     const plant = typeof body.plant === 'string' ? body.plant.trim() : '';
+    const mode = typeof body.mode === 'string' ? body.mode.trim() : 'deteksi';
 
     if (!imageBase64 || imageBase64.length < 500) { send(res, 400, { ok: false, message: 'Data foto tidak valid atau kosong.' }); return; }
-    if (!Object.prototype.hasOwnProperty.call(ALLOWED_PLANTS, plant)) { send(res, 400, { ok: false, message: 'Jenis tanaman tidak dikenali: ' + plant }); return; }
 
     try {
-        const ai = await callGemini(apiKey, imageBase64, ALLOWED_PLANTS[plant]);
-        send(res, 200, { ok: true, ai: ai });
+        if (mode === 'identifikasi') {
+            const result = await callGeminiIdentifikasi(apiKey, imageBase64);
+            send(res, 200, { ok: true, mode: 'identifikasi', result: result });
+        } else {
+            if (!Object.prototype.hasOwnProperty.call(ALLOWED_PLANTS, plant)) {
+                send(res, 400, { ok: false, message: 'Jenis tanaman tidak dikenali: ' + plant }); return;
+            }
+            const ai = await callGemini(apiKey, imageBase64, ALLOWED_PLANTS[plant]);
+            send(res, 200, { ok: true, mode: 'deteksi', ai: ai });
+        }
     } catch (err) {
         const msg = err && err.message ? err.message : 'Unknown error';
         console.error('[gemini-proxy]', msg);
