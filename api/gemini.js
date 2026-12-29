@@ -60,6 +60,12 @@ function readBody(req) {
 }
 
 async function callGemini(apiKey, imageBase64, plantLabel) {
+    const models = [
+        'gemini-3.5-flash',
+        'gemini-3.6-flash',
+        'gemini-2.5-flash'
+    ];
+
     const prompt =
         'Kamu adalah ahli fitopatologi (penyakit tanaman) Indonesia yang sangat ketat. ' +
         'LANGKAH PERTAMA WAJIB: periksa apakah gambar benar-benar menampilkan daun tanaman ' +
@@ -71,52 +77,68 @@ async function callGemini(apiKey, imageBase64, plantLabel) {
         'LANGKAH KEDUA hanya jika terbukti ada daun: analisis gejala penyakit. ' +
         'Balas HANYA JSON valid: {"status":"healthy|yellow|brown","name":"nama penyakit","cause":"patogen","desc":"gejala 3-4 kalimat","tips":["saran1","saran2","saran3"]}.';
 
-    const geminiRes = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + apiKey,
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [
-                    { text: prompt },
-                    { inline_data: { mime_type: 'image/jpeg', data: imageBase64 } }
-                ]}],
-                generationConfig: { temperature: 0.2, maxOutputTokens: 800 }
-            })
+    let lastErr = null;
+    for (const model of models) {
+        try {
+            const geminiRes = await fetch(
+                'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [
+                            { text: prompt },
+                            { inline_data: { mime_type: 'image/jpeg', data: imageBase64 } }
+                        ]}],
+                        generationConfig: { temperature: 0.2, maxOutputTokens: 800 }
+                    })
+                }
+            );
+
+            // 503 = overload, coba model berikutnya
+            if (geminiRes.status === 503) {
+                lastErr = new Error('Model ' + model + ' sedang overload (503)');
+                continue;
+            }
+
+            if (!geminiRes.ok) {
+                const errText = await geminiRes.text().catch(function () { return ''; });
+                lastErr = new Error('Gemini ' + geminiRes.status + ' (' + model + '): ' + errText.slice(0, 150));
+                continue;
+            }
+
+            const data = await geminiRes.json();
+            const text = (
+                data.candidates &&
+                data.candidates[0] &&
+                data.candidates[0].content &&
+                data.candidates[0].content.parts &&
+                data.candidates[0].content.parts[0] &&
+                data.candidates[0].content.parts[0].text
+            ) || '';
+
+            if (!text) { lastErr = new Error('Respons ' + model + ' kosong'); continue; }
+
+            const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const match = cleaned.match(/\{[\s\S]*\}/);
+            if (!match) { lastErr = new Error('Format JSON tidak ditemukan dari ' + model); continue; }
+
+            const ai = JSON.parse(match[0]);
+            if (!ai || typeof ai.status !== 'string') { lastErr = new Error('JSON tidak valid dari ' + model); continue; }
+
+            return {
+                status: ai.status,
+                name:  typeof ai.name  === 'string' ? ai.name  : '',
+                cause: typeof ai.cause === 'string' ? ai.cause : '',
+                desc:  typeof ai.desc  === 'string' ? ai.desc  : '',
+                tips:  Array.isArray(ai.tips) ? ai.tips.map(String) : []
+            };
+
+        } catch (e) {
+            lastErr = e;
         }
-    );
-
-    if (!geminiRes.ok) {
-        const errText = await geminiRes.text().catch(function () { return ''; });
-        throw new Error('Gemini ' + geminiRes.status + ': ' + errText.slice(0, 200));
     }
-
-    const data = await geminiRes.json();
-    const text = (
-        data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts &&
-        data.candidates[0].content.parts[0] &&
-        data.candidates[0].content.parts[0].text
-    ) || '';
-
-    if (!text) throw new Error('Respons Gemini kosong');
-
-    const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
-    const match = cleaned.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error('Format JSON Gemini tidak dikenali');
-
-    const ai = JSON.parse(match[0]);
-    if (!ai || typeof ai.status !== 'string') throw new Error('JSON Gemini tidak valid');
-
-    return {
-        status: ai.status,
-        name:  typeof ai.name  === 'string' ? ai.name  : '',
-        cause: typeof ai.cause === 'string' ? ai.cause : '',
-        desc:  typeof ai.desc  === 'string' ? ai.desc  : '',
-        tips:  Array.isArray(ai.tips) ? ai.tips.map(String) : []
-    };
+    throw lastErr || new Error('Semua model Gemini tidak tersedia');
 }
 
 module.exports = async function handler(req, res) {
