@@ -72,7 +72,7 @@ async function callGemini(apiKey, imageBase64, plantLabel) {
         'Balas HANYA JSON valid: {"status":"healthy|yellow|brown","name":"nama penyakit","cause":"patogen","desc":"gejala 3-4 kalimat","tips":["saran1","saran2","saran3"]}.';
 
     const geminiRes = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + apiKey,
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + apiKey,
         {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
