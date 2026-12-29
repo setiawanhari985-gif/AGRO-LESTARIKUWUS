@@ -1013,19 +1013,49 @@
         const totalPx = w * h;
         const cls = new Array(totalPx);
         let green = 0, yellow = 0, brown = 0, bg = 0;
+        let blue = 0, gray = 0;          // warna khas benda buatan
+        let hVariance = 0, prevH = -1;   // variasi hue untuk deteksi tekstur layar
 
         for (let i = 0; i < totalPx; i++) {
-            const c = classifyPixel(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+            const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+            const c = classifyPixel(r, g, b);
             cls[i] = c;
             if (c === 'green') green++;
             else if (c === 'yellow') yellow++;
             else if (c === 'brown') brown++;
             else bg++;
+
+            // Deteksi biru dominan (layar, plastik, langit)
+            if (b > r + 30 && b > g + 20 && b > 80) blue++;
+
+            // Deteksi abu-abu (logam, dinding, aspal, layar gelap)
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            if (mx > 60 && (mx - mn) < 30) gray++;
+
+            // Hitung variasi hue antar piksel bersebelahan (layar = rendah, daun = tinggi)
+            if (i % w !== 0) {
+                const max2 = mx === 0 ? 1 : mx;
+                let h2 = 0;
+                if (mx !== mn) {
+                    const d = mx - mn;
+                    if (mx === r) h2 = 60 * (((g - b) / d) % 6);
+                    else if (mx === g) h2 = 60 * ((b - r) / d + 2);
+                    else h2 = 60 * ((r - g) / d + 4);
+                    if (h2 < 0) h2 += 360;
+                }
+                if (prevH >= 0) hVariance += Math.min(Math.abs(h2 - prevH), 360 - Math.abs(h2 - prevH));
+                prevH = h2;
+            }
         }
 
         const leafTotal = green + yellow + brown;
+        const greenOfAll  = green / totalPx;
+        const leafOfAll   = leafTotal / totalPx;
+        const blueOfAll   = blue / totalPx;
+        const grayOfAll   = gray / totalPx;
+        const avgHVar     = hVariance / Math.max(totalPx - 1, 1);
 
-        // Validasi 1: piksel bertekstur "daun" harus dominan
+        // --- VALIDASI 1: terlalu sedikit warna daun sama sekali ---
         if (leafTotal < totalPx * 0.05) {
             return {
                 invalid: true,
@@ -1033,15 +1063,37 @@
             };
         }
 
-        // Validasi 2: foto benda bukan tanaman cenderung punya komposisi
-        // warna yang jauh dari spektrum daun (sangat sedikit hijau, banyak abu-abu/biru/merah).
-        // Daun asli: hijau ≥ 10% dari total piksel gambar ATAU leafTotal ≥ 25% total.
-        const greenOfAll = green / totalPx;
-        const leafOfAll = leafTotal / totalPx;
+        // --- VALIDASI 2: dominasi biru → layar elektronik, langit, air ---
+        if (blueOfAll > 0.25) {
+            return {
+                invalid: true,
+                message: 'Foto tampaknya menampilkan layar, langit, atau objek biru — bukan daun tanaman. Ambil foto langsung ke daun dari jarak 10–20 cm.'
+            };
+        }
+
+        // --- VALIDASI 3: dominasi abu-abu tinggi + hijau rendah → benda buatan ---
+        if (grayOfAll > 0.55 && greenOfAll < 0.15) {
+            return {
+                invalid: true,
+                message: 'Foto tampaknya menampilkan benda non-tanaman (layar, dinding, lantai, dsb.). Arahkan kamera langsung ke daun tanaman yang ingin diperiksa.'
+            };
+        }
+
+        // --- VALIDASI 4: variasi hue sangat rendah → layar/permukaan flat ---
+        // Daun asli punya tekstur warna organik (avgHVar tinggi).
+        // Layar/dinding/logam warnanya seragam atau terlalu teratur (avgHVar rendah).
+        if (avgHVar < 2.5 && greenOfAll < 0.20) {
+            return {
+                invalid: true,
+                message: 'Tekstur foto terlalu seragam untuk daun tanaman — kemungkinan foto layar atau permukaan datar. Foto langsung daun tanaman dengan cahaya alami.'
+            };
+        }
+
+        // --- VALIDASI 5: gabungan — sedikit hijau organik + banyak non-daun ---
         if (greenOfAll < 0.08 && leafOfAll < 0.20) {
             return {
                 invalid: true,
-                message: 'Objek di foto tampaknya bukan daun tanaman. Ambil foto langsung dari daun tanaman jarak 10-20 cm dengan cahaya cukup, hindari memfoto benda lain atau tanah kosong.'
+                message: 'Objek di foto bukan daun tanaman. Ambil foto langsung dari daun tanaman jarak 10–20 cm dengan cahaya yang cukup.'
             };
         }
 
@@ -1258,7 +1310,7 @@
             : [];
         alts.forEach(function (d) {
             const li = document.createElement('li');
-            li.textContent = d.name + ' � ' + d.cause;
+            li.textContent = d.name + ' - ' + d.cause;
             altListEl.appendChild(li);
         });
         altDetailsEl.style.display = alts.length ? 'block' : 'none';
