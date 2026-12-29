@@ -286,6 +286,42 @@
             color: var(--primary);
         }
 
+        .nabati-box {
+            background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+            border: 1.5px solid #a5d6a7;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .nabati-box h4 {
+            font-size: 0.9rem;
+            color: #1b5e20;
+            margin-bottom: 6px;
+        }
+
+        .nabati-box ul {
+            padding-left: 18px;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+
+        .nabati-box li {
+            margin-bottom: 5px;
+        }
+
+        .nabati-label {
+            display: inline-block;
+            background: #2e7d32;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 10px;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
         .mode-note {
             font-size: 0.74rem;
             color: var(--muted);
@@ -422,6 +458,11 @@
             <ul id="treatmentList"></ul>
         </div>
 
+        <div class="nabati-box" id="nabatiBox" style="display:none;">
+            <h4>🌿 <span class="nabati-label">NABATI LOKAL NTT</span> Solusi Ramah Lahan — Tanpa Pestisida Kimia:</h4>
+            <ul id="nabatiList"></ul>
+        </div>
+
         <details id="altDetails" style="display:none;">
             <summary>🧪 Kemungkinan lain dengan gejala serupa (periksa secara langsung):</summary>
             <ul id="altList" style="margin-top:6px; padding-left:18px; font-size:0.84rem; line-height:1.7; color:var(--muted);"></ul>
@@ -458,8 +499,12 @@
                 desc: "Permukaan daun berwarna hijau segar merata, tidak ditemukan gejala klorosis (menguning) maupun nekrosis (bercak mati).",
                 tips: [
                     "Pertahankan penyiraman rutin pagi atau sore hari.",
-                    "Berikan pupuk susulan NPK seimbang sesuai fase pertumbuhan.",
+                    "Berikan kompos atau pupuk kandang matang 2-3 kg per tanaman setiap 1 bulan.",
                     "Lakukan sanitasi gulma di sekitar bedengan secara berkala."
+                ],
+                nabati: [
+                    "Siram pangkal batang dengan larutan kompos cair: 1 liter air rendaman pupuk kandang + air 10 liter, seminggu sekali.",
+                    "Semprotkan air rebusan daun pepaya (10 lembar direbus 1 liter) sebagai pencegahan hama."
                 ]
             },
             yellow: [
@@ -469,10 +514,15 @@
                     cause: "Begomovirus (Ditularan oleh vektor Kutu Kebul / Bemisia tabaci)",
                     desc: "Tulang daun menguning (vein clearing) yang meluas menjadi kuning cerah pada sebagian helaian, daun mengecil, menebal, dan melengkung ke atas.",
                     tips: [
-                        "Pasang perangkap likat kuning (Yellow Sticky Trap) untuk menangkap kutu kebul.",
-                        "Semprotkan pestisida nabati (ekstrak daun mimba atau bawang putih) pada sore hari.",
-                        "Cabut dan musnahkan (eradikasi) tanaman yang terinfeksi parah agar tidak menular.",
-                        "Berikan pupuk daun tinggi unsur mikro untuk memperkuat daya tahan tanaman."
+                        "Pasang perangkap likat kuning buatan sendiri: cat minyak kuning dioleskan ke papan/botol bekas, gantung setinggi tajuk.",
+                        "Semprotkan pestisida nabati daun mimba atau bawang putih (lihat bagian Solusi Nabati Lokal).",
+                        "Cabut dan musnahkan tanaman yang terinfeksi parah agar tidak menular ke tanaman sehat.",
+                        "Berikan kompos cair berbahan kotoran kambing untuk memperkuat ketahanan tanaman."
+                    ],
+                    nabati: [
+                        "Pestisida nabati kutu kebul: tumbuk 100g bawang putih + 50g cabai rawit, rendam 1 malam dalam 2 liter air, saring, encerkan 1:10, semprot pagi hari.",
+                        "Semprotkan air rendaman daun mimba (10 lembar diremas + 1 liter air, diamkan 1 malam) ke bawah daun tempat kutu bersembunyi.",
+                        "Tabur abu dapur/sekam di sekitar pangkal batang untuk mengusir semut yang melindungi kutu."
                     ]
                 },
                 {
@@ -481,9 +531,13 @@
                     cause: "Kekurangan unsur hara N (tanah miskin bahan organik atau serapan terganggu)",
                     desc: "Hampir seluruh helaian daun tua menguning merata mulai dari pangkal menuju ujung; tanaman tumbuh lambat tetapi tidak ditemukan bercak mati.",
                     tips: [
-                        "Berikan pupuk nitrogen (Urea/ZA) dosis terukur atau POC kaya N.",
-                        "Tambahkan kompos matang untuk memperbaiki kapasitas simpan hara tanah.",
-                        "Periksa pH tanah (ideal 6-7) dan drainase bedengan."
+                        "Berikan kompos kotoran sapi/kambing matang 2-3 kg per tanaman, benamkan di sekitar perakaran.",
+                        "Buat pupuk cair urin ternak: 1 liter urin sapi/kambing diencerkan 1:15 dengan air, siram tiap 2 minggu.",
+                        "Periksa drainase bedengan agar akar tidak tergenang sehingga serapan hara lancar."
+                    ],
+                    nabati: [
+                        "POC (Pupuk Organik Cair) rumahan: 5 kg kotoran ayam + 10 liter air + 100g gula merah, fermentasi 7 hari tertutup, encerkan 1:15 lalu siramkan.",
+                        "Daun gamal/lamtoro yang dicacah lalu dibenamkan dangkal di sekitar tanaman sebagai pupuk hijau kaya N."
                     ]
                 }
             ],
@@ -495,9 +549,14 @@
                     desc: "Terdapat banyak bercak bulat kecil berwarna cokelat dengan pusat pucat keputihan seperti mata katak, tersebar di permukaan daun. Pada serangan berat daun gugur.",
                     tips: [
                         "Kurangi kelembapan kebun dengan mengatur jarak tanam dan memangkas tunas air.",
-                        "Petik daun yang bergejala bercak lalu bakar atau kubur jauh dari lahan.",
-                        "Aplikasikan agen hayati Trichoderma sp. di area perakaran.",
-                        "Jika serangan meluas, semprot fungisida berbahan aktif Mankozeb atau Propineb sesuai dosis."
+                        "Petik daun bergejala bercak lalu kubur atau bakar jauh dari lahan.",
+                        "Semprotkan air rendaman daun sirsak yang telah disaring sebagai fungisida nabati.",
+                        "Jika serangan meluas, terapkan Trichoderma (agen hayati) dikocorkan ke tanah."
+                    ],
+                    nabati: [
+                        "Fungisida nabati daun sirsak: 50 lembar daun sirsak ditumbuk, rendam 1 malam dalam 5 liter air, saring, encerkan 1:5, semprot pagi atau sore.",
+                        "Campuran kunyit: 100g rimpang kunyit diparut + 1 liter air, saring, semprot ke daun 2x seminggu — kandungan kurkumin menghambat jamur.",
+                        "Trichoderma lokal: campurkan sekam padi yang sudah ditumbuhi jamur putih alami dengan pupuk kandang, kocorkan ke perakaran."
                     ]
                 },
                 {
@@ -508,8 +567,13 @@
                     tips: [
                         "Pangkas dan musnahkan bagian tanaman berkoreng, jangan dibuang di bedengan.",
                         "Naikkan bedengan dan perbaiki drainase agar air tidak menggenang.",
-                        "Hindari menyiram dari atas tajuk; siram kocor di pangkal.",
-                        "Aplikasikan fungisida berbahan aktif Azoksistrobin atau Mankozeb bila serangan meluas."
+                        "Semprotkan larutan jahe + lengkuas yang telah disaring sebagai antijamur alami.",
+                        "Mulsa jerami kering di sekitar pangkal batang mencegah percikan air tanah membawa spora."
+                    ],
+                    nabati: [
+                        "Fungisida nabati jahe-lengkuas: 100g jahe + 100g lengkuas diparut, rebus dalam 2 liter air 15 menit, dinginkan, saring, encerkan 1:5 lalu semprotkan.",
+                        "Larutan baking soda sederhana: 1 sendok makan baking soda + 1 liter air + sedikit minyak kelapa, semprotkan ke luka bekas bercak untuk menghambat jamur.",
+                        "Mulsa serasah daun kering di sekitar batang untuk mencegah percikan air tanah yang membawa spora jamur."
                     ]
                 }
             ]
@@ -522,7 +586,11 @@
                 tips: [
                     "Lakukan pemasangan ajir (lanjaran) agar batang tidak roboh.",
                     "Lakukan perempelan tunas air secara rutin.",
-                    "Jaga drainase bedengan agar akar tidak tergenang."
+                    "Beri pupuk kandang matang 1-2 kg per lubang tanam setiap 3 minggu."
+                ],
+                nabati: [
+                    "Semprot pencegahan dengan air rebusan daun kemangi (antijamur alami) seminggu sekali.",
+                    "Siram kompos cair urin ternak 1:15 untuk menguatkan akar."
                 ]
             },
             yellow: [
@@ -532,22 +600,31 @@
                     cause: "Tomato Yellow Leaf Curl Virus (Vektor Kutu Kebul)",
                     desc: "Daun muda menguning tidak merata disertai tepi menggulung ke atas dan daun keriting seperti sendok; tanaman menjadi kerdil.",
                     tips: [
-                        "Kendalikan kutu kebul dengan perangkap likat kuning dan insektisida nabati.",
-                        "Cabut tanaman symptom berat agar virus tidak menyebar.",
-                        "Gunakan perangkap reflektif (mulsa perak) sejak awal tanam.",
-                        "Sanitasi lahan dari gulma famili Solanaceae yang jadi inang virus."
+                        "Kendalikan kutu kebul dengan perangkap likat kuning dari papan/botol bekas dilumuri cat kuning berminyak.",
+                        "Semprot larutan bawang putih tumbuk (pestisida nabati) ke bawah daun tempat kutu bersembunyi.",
+                        "Cabut tanaman bergejala berat agar virus tidak menyebar lewat kutu ke tanaman sehat.",
+                        "Pasang mulsa plastik perak atau daun kering tebal untuk memantulkan cahaya dan mengusir kutu kebul."
+                    ],
+                    nabati: [
+                        "Pestisida kutu kebul: 1 kepala bawang putih + 5 cabai rawit ditumbuk halus, rendam 1 malam dalam 2 liter air, saring, encerkan 1:10, semprot tiap 3 hari.",
+                        "Semprotkan air rebusan daun tembakau/rokok (jika ada): rendam 2 batang rokok dalam 1 liter air 1 jam, saring, semprot bawah daun — nikotin alami mengusir serangga.",
+                        "Tabur abu dapur/serbuk sekam bakar di sekitar pangkal untuk mencegah semut yang melindungi koloni kutu."
                     ]
                 },
                 {
                     pattern: "widespread",
                     name: "Layu Fusarium / Defisiensi Nitrogen",
-                    cause: "Jamur Fusarium oxysporum f.sp. lycopersici atau kekurangan hara N",
+                    cause: "Jamur Fusarium oxysporum atau kekurangan hara N",
                     desc: "Daun bagian bawah menguning merata mulai dari tepi, tulang daun memucat, dan tanaman tampak layu pada siang hari walau tanah lembap.",
                     tips: [
-                        "Periksa pH tanah; taburkan kapur pertanian (Dolomit) jika tanah terlalu masam.",
-                        "Kocorkan larutan pupuk hayati Trichoderma sp. pada pangkal batang.",
-                        "Tambahkan pupuk organik matang atau Urea/ZA dosis terukur jika murni kekurangan hara.",
-                        "Untuk layu Fusarium berat, cabut dan musnahkan tanaman serta lakukan rotasi tanaman."
+                        "Kocorkan larutan kompos kotoran kambing cair di pangkal batang untuk memulihkan populasi mikrob tanah.",
+                        "Tambahkan pupuk organik matang atau pupuk hijau daun gamal/lamtoro.",
+                        "Untuk layu Fusarium berat, cabut dan musnahkan tanaman, lalu taburkan kapur pertanian di lubang bekas tanam."
+                    ],
+                    nabati: [
+                        "Trichoderma rumahan: campurkan 1 kg sekam padi + 2 kg kotoran sapi + sedikit air, biarkan berawa 1 minggu di tempat teduh, lalu kocorkan sebagai agens hayati penghambat Fusarium.",
+                        "POC kotoran ayam: 3 kg kotoran ayam direndam 10 liter air 5 hari, saring, encerkan 1:15, siram tiap 2 minggu untuk menggantikan pupuk N.",
+                        "Daun gamal dicacah halus dan ditanamkan dangkal di bedengan sebagai pupuk hijau sekaligus menekan pathogen tanah."
                     ]
                 }
             ],
@@ -558,9 +635,14 @@
                     cause: "Jamur Cercospora sp. / Septoria lycopersici",
                     desc: "Bercak kecil cokelat keabu-abuan bertepi kuning tersebar di daun bagian bawah lebih dahulu, lalu naik ke daun atas.",
                     tips: [
-                        "Petik daun bawah terserang dan musnahkan.",
-                        "Atur jarak tanam serta perbaiki sirkulasi udara di tajuk.",
-                        "Semprot fungisida berbahan aktif Klorotalonil atau Mankozeb bila bercak bertambah."
+                        "Petik daun bawah terserang dan musnahkan segera.",
+                        "Semprot larutan kunyit + jahe sebagai antijamur alami (lihat Solusi Nabati Lokal).",
+                        "Atur jarak tanam agar sirkulasi udara baik dan daun cepat kering setelah hujan."
+                    ],
+                    nabati: [
+                        "Fungisida kunyit: 200g kunyit diparut, peras airnya (± 100ml), encerkan dengan 2 liter air, semprot 2x seminggu ke permukaan daun.",
+                        "Air rendaman daun sirsak (50 lembar/5 liter air, rendam semalam): semprotkan ke seluruh permukaan daun termasuk sisi bawah.",
+                        "Semprot larutan susu segar/fermentasi (1 bagian susu + 9 bagian air) — protein susu terbukti menghambat spora jamur."
                     ]
                 },
                 {
@@ -569,10 +651,15 @@
                     cause: "Jamur Phytophthora infestans",
                     desc: "Bercak basah berwarna cokelat kehitaman besar pada tepi atau ujung daun yang cepat meluas saat cuaca lembap, kadang berbulu abu di sisi bawah daun.",
                     tips: [
-                        "Hindari penyiraman dari atas tajuk daun (gunakan sistem siram kocor di akar).",
-                        "Buang bagian daun yang terinfeksi dan tingkatkan sirkulasi udara.",
-                        "Semprotkan fungisida berbahan aktif Klorotalonil atau Tembaga Hidroksida.",
-                        "Pada musim hujan, lakukan penyemprotan preventif berkala."
+                        "Hindari penyiraman dari atas tajuk; gunakan timba/ember siram di pangkal akar.",
+                        "Buang dan musnahkan daun terinfeksi, bersihkan alat setelah dipakai.",
+                        "Semprotkan larutan jahe-lengkuas atau air abu dapur yang telah disaring.",
+                        "Naikkan bedengan dan percepat drainase agar kelembapan tanah berkurang."
+                    ],
+                    nabati: [
+                        "Fungisida nabati jahe-lengkuas: 150g jahe + 150g lengkuas direbus dalam 3 liter air 20 menit, saring, encerkan 1:5, semprot tiap 4 hari saat cuaca lembap.",
+                        "Larutan air abu dapur: 2 genggam abu dapur direndam dalam 2 liter air semalam, saring, semprot ke daun — sifat basa menghambat Phytophthora.",
+                        "Campuran minyak kelapa murni + sabun colek (1 sendok makan masing-masing dalam 1 liter air) sebagai pengemulsi alami yang merusak spora."
                     ]
                 }
             ]
@@ -584,7 +671,12 @@
                 desc: "Helai daun tegak berwarna hijau segar tanpa bercak hawar maupun gejala kerdil.",
                 tips: [
                     "Terapkan pengairan berselang (intermittent) untuk merangsang anakan produktif.",
-                    "Pantau Bagan Warna Daun (BWD) sebelum pemupukan Urea susulan."
+                    "Berikan kompos jerami yang sudah terdekomposisi sebagai pengganti pupuk kimia.",
+                    "Pantau Bagan Warna Daun (BWD) sebelum pemupukan susulan."
+                ],
+                nabati: [
+                    "Buat larutan MOL (Mikroorganisme Lokal): 1 kg buah-buahan busuk + 1 kg nasi basi + air kelapa 1 liter, fermentasi 7 hari, encerkan 1:20, siram ke lahan setiap 2 minggu.",
+                    "Taburkan abu sekam padi di petak sawah sebagai sumber silika alami yang menguatkan batang."
                 ]
             },
             yellow: [
@@ -594,10 +686,15 @@
                     cause: "Rice Tungro Virus (Ditularan Wereng Hijau Nephotettix virescens)",
                     desc: "Daun muda menguning jingga tidak seragam dari ujung ke pangkal, sering disertai bintik nekrosis kecil cokelat tersebar; tanaman kerdil dan anakan berkurang.",
                     tips: [
-                        "Kendalikan wereng hijau dengan insektisida nabati atau berbahan aktif Imidakloprid.",
-                        "Cabut rumpun terserang dan musnahkan di luar petakan.",
-                        "Lakukan tanam serempak pada musim berikutnya untuk memutus siklus virus.",
-                        "Gunakan varietas tahan tungro (mis. Tukad Untung, Inpari)."
+                        "Kendalikan wereng hijau dengan semprotan larutan bawang putih + cabai rawit (pestisida nabati).",
+                        "Cabut rumpun terserang dan musnahkan di luar petakan sawah.",
+                        "Lakukan tanam serempak satu desa untuk memutus siklus virus.",
+                        "Pasang lampu jebak wereng malam hari menggunakan lampu petromax/templek di atas air sabun."
+                    ],
+                    nabati: [
+                        "Pestisida nabati wereng: tumbuk 1 kg daun mindi/mimba + 100g bawang putih, rendam 1 malam dalam 10 liter air, saring, encerkan 1:5, semprotkan pagi hari.",
+                        "Jebak serangga: letakkan baskom air + minyak tanah sedikit + lampu di sawah malam hari, wereng akan tertarik cahaya dan tenggelam.",
+                        "Taburkan abu kayu bakar di parit sawah untuk membunuh nimfa wereng yang belum bersayap."
                     ]
                 },
                 {
@@ -606,9 +703,14 @@
                     cause: "Defisiensi N atau pemberian pupuk tidak seimbang",
                     desc: "Seluruh daun, terutama daun tua dan bendera, menguning merata pucat tanpa bercak; anakan sedikit dan malai pendek.",
                     tips: [
-                        "Ukur tingkat kehijauan dengan BWD; jika kurang N segera berikan Urea sesuai anjuran.",
-                        "Bagi pemberian Urea menjadi 2-3 tahap agar serapan efisien.",
-                        "Tambahkan pupuk organik untuk memperbaiki struktur tanah sawah."
+                        "Benamkan jerami sisa panen yang sudah dicacah sebagai pengganti pupuk N.",
+                        "Gunakan kompos kotoran ternak sapi/kerbau 2-3 ton/ha sebelum tanam.",
+                        "Tanam tanaman penutup leguminosa (kacang tunggak/hijau) sebagai giliran setelah panen untuk memulihkan N tanah."
+                    ],
+                    nabati: [
+                        "MOL nitrogen tinggi: 2 kg daun gamal + 1 kg kotoran ayam + 1 liter air nira/air kelapa, fermentasi 7 hari, encerkan 1:20, kocorkan ke lahan.",
+                        "Pupuk hijau: benamkan 20 kg daun gamal/lamtoro segar per are sebelum tanam, biarkan 2 minggu terurai sebelum menanam bibit.",
+                        "Azolla (paku air) sebagai pupuk hijau alami sawah — tumbuhkan di petakan, lalu benamkan 2 minggu sebelum tanam."
                     ]
                 }
             ],
@@ -619,10 +721,15 @@
                     cause: "Jamur Pyricularia oryzae",
                     desc: "Bercak cokelat khas berbentuk belah ketupat dengan pusat abu-abu dan tepi cokelat tua, tersebar pada daun dan dapat meluas ke leher malai.",
                     tips: [
-                        "Kurangi dosis pupuk Nitrogen (Urea) berlebih karena memperparah blas.",
-                        "Tambahkan pupuk Kalium (KCl) untuk memperkeras jaringan daun.",
-                        "Semprot fungisida berbahan aktif Trisiklazol atau Propineb saat bercak mulai muncul.",
+                        "Kurangi dosis pupuk Nitrogen; padi terlalu subur justru lebih rentan blas.",
+                        "Semprotkan larutan daun sirsak yang telah direndam sebagai fungisida nabati.",
+                        "Tabur abu sekam di permukaan air sawah untuk meningkatkan silika daun.",
                         "Gunakan varietas tahan blas pada tanam berikutnya."
+                    ],
+                    nabati: [
+                        "Fungisida daun sirsak: 100 lembar daun sirsak direndam 10 liter air semalaman, saring, langsung semprotkan — saponin alami menghambat spora Pyricularia.",
+                        "Larutan kapur sirih: 2 sendok makan kapur sirih dilarutkan dalam 5 liter air, saring, semprot pagi hari ke seluruh tajuk.",
+                        "Tingkatkan kadar silika: siramkan air rendaman abu sekam padi (2 kg abu dalam 10 liter air, rendam semalam) ke lahan untuk memperkeras dinding sel daun."
                     ]
                 },
                 {
@@ -632,9 +739,14 @@
                     desc: "Garis-garis kering keabu-abuan hingga cokelat melebar sepanjang tulang daun; helaian menggulung dan mengering seperti tersiram air panas.",
                     tips: [
                         "Keringkan lahan sementara 3-4 hari untuk menekan perkembangan bakteri.",
-                        "Hindari saling menyapu air antar petakan dan jalan diagonal melintasi sawah.",
-                        "Aplikasikan bakterisida berbahan aktif Streptomisin atau Kasugamisin bila serangan awal.",
-                        "Gunakan benih sehat dan lakukan rotasi varietas."
+                        "Hindari saling menyapu air antar petakan; perbaiki saluran irigasi.",
+                        "Semprotkan larutan tembaga alami dari kompos kotoran ternak yang kaya Cu.",
+                        "Gunakan benih sehat dari varietas tahan kresek."
+                    ],
+                    nabati: [
+                        "Bakterisida nabati: rebus 20 lembar daun brotowali + 10 lembar daun sirih dalam 5 liter air 15 menit, saring, encerkan 1:3, semprotkan ke daun.",
+                        "Larutan bawang merah: 200g bawang merah diblender + 2 liter air, saring, encerkan 1:5, semprot 2x seminggu — senyawa allicin menghambat bakteri.",
+                        "Lakukan pengeringan sementara petakan 3-4 hari, kemudian siram kembali — siklus kering-basah menekan populasi bakteri di air irigasi."
                     ]
                 }
             ]
@@ -646,7 +758,12 @@
                 desc: "Daun lebar berwarna hijau pekat, tidak ada garis klorosis putih/kuning memanjang.",
                 tips: [
                     "Lakukan pembumbunan pada pangkal batang umur 3-4 minggu.",
+                    "Berikan kompos atau pupuk kandang matang 2 kg per lubang saat tanam.",
                     "Pastikan kebutuhan air tercukupi terutama saat fase pembungaan."
+                ],
+                nabati: [
+                    "Semprot MOL buah lokal (pepaya/pisang busuk difermentasi 7 hari) untuk merangsang pertumbuhan daun.",
+                    "Siram kompos cair 1:15 tiap 2 minggu sebagai pengganti pupuk NPK susulan."
                 ]
             },
             yellow: [
@@ -654,23 +771,33 @@
                     pattern: "patchy",
                     name: "Penyakit Bulai (Downy Mildew)",
                     cause: "Jamur Peronosclerospora maydis / P. sorghi",
-                    desc: "Garis-garis kuning pucat terbatas di antara tulang daun (klorosis lokal), pada pagi hari terdapat lapisan serbuk putih di bawah permukaan daun; tanaman kerdil.",
+                    desc: "Garis-garis kuning pucat terbatas di antara tulang daun, pada pagi hari terdapat lapisan serbuk putih di bawah permukaan daun; tanaman kerdil.",
                     tips: [
-                        "Segera cabut dan musnahkan tanaman bergejala agar spora tidak menyebar.",
-                        "Gunakan benih varietas tahan bulai dan beri perlakuan benih (seed treatment) Metalaksil sebelum tanam.",
-                        "Lakukan rotasi tanaman dengan kacang-kacangan.",
-                        "Semprot fungisida sistemik (Metalaksil) saat gejala awal pada pagi hari."
+                        "Cabut dan musnahkan tanaman bergejala pagi hari sebelum spora menyebar.",
+                        "Rendam benih sebelum tanam dalam larutan abu dapur (2 jam) sebagai pengganti perlakuan benih kimia.",
+                        "Lakukan rotasi tanaman dengan kacang-kacangan atau ubi.",
+                        "Semprot larutan jahe atau kunyit ke daun muda sebagai pencegahan."
+                    ],
+                    nabati: [
+                        "Perlakuan benih organik: rendam benih jagung 2 jam dalam larutan abu dapur (2 genggam abu dalam 1 liter air) sebelum tanam untuk menghambat spora terbawa benih.",
+                        "Fungisida nabati jahe: 200g jahe segar diparut, peras, encerkan 1 bagian sari jahe + 10 bagian air, semprot ke daun muda setiap 3 hari.",
+                        "Rotasi dengan kacang tunggak lokal NTT — tanaman polong mengembalikan N tanah dan memutus siklus spora bulai."
                     ]
                 },
                 {
                     pattern: "widespread",
                     name: "Kahat Nitrogen / Seng (Zn)",
                     cause: "Defisiensi unsur N atau Zn pada tanah",
-                    desc: "Daun menguning merata mulai dari daun tua (kurang N) atau muncul garis pucat selebar helaian dengan titik nekrosis (kurang Zn).",
+                    desc: "Daun menguning merata mulai dari daun tua (kurang N) atau muncul garis pucat selebar helaian (kurang Zn).",
                     tips: [
-                        "Berikan pupuk Urea susulan dosis terukur pada umur 3-4 minggu.",
-                        "Untuk gejala kahat Zn, semprot pupuk daun mikro atau kocor ZnSO4.",
-                        "Tingkatkan bahan organik dan perbaiki drainase lahan."
+                        "Benamkan daun gamal/lamtoro cacah 20 kg per are sebagai pupuk hijau cepat.",
+                        "Siram kompos cair urin ternak 1:15 tiap 2 minggu.",
+                        "Tingkatkan bahan organik tanah dengan kompos kotoran kerbau/sapi lokal NTT."
+                    ],
+                    nabati: [
+                        "Pupuk hijau gamal: pangkas daun gamal (turi) 20 kg per are, cacah, benamkan dangkal, tutup tanah, biarkan 2 minggu terurai.",
+                        "Kompos kotoran ternak kering: 2-3 kg per lubang tanam, campurkan dengan tanah saat membuat lubang tanam.",
+                        "Air kelapa tua: siramkan 1-2 liter air kelapa tua per tanaman sebulan sekali — mengandung sitokinin alami yang merangsang pertumbuhan."
                     ]
                 }
             ],
@@ -679,23 +806,32 @@
                     pattern: "scattered",
                     name: "Karat Daun (Rust)",
                     cause: "Jamur Puccinia sorghi / P. polysora",
-                    desc: "Pustul-pustul kecil cokelat kejinggaan tersebar seperti bubuk pada kedua permukaan daun; daun bawah lebih dulu terserang dan mengering pada serangan berat.",
+                    desc: "Pustul-pustul kecil cokelat kejinggaan tersebar seperti bubuk pada kedua permukaan daun; daun bawah lebih dulu terserang.",
                     tips: [
-                        "Petik dan musnahkan daun bawah penuh pustul.",
-                        "Jaga kebersihan lahan dari seresah terinfeksi.",
-                        "Semprot fungisida berbahan aktif Triadimefon atau Mankozeb bila pustul meluas ke daun tongkol."
+                        "Petik dan musnahkan daun bawah penuh pustul karat.",
+                        "Semprotkan larutan daun sirsak atau baking soda encer sebagai antijamur.",
+                        "Bersihkan seresah tanaman sakit setelah panen agar spora tidak bertahan di lahan."
+                    ],
+                    nabati: [
+                        "Fungisida nabati daun sirsak: 50 lembar daun sirsak ditumbuk + direndam 5 liter air semalam, saring, semprot ke kedua permukaan daun.",
+                        "Larutan baking soda: 1 sendok makan baking soda + 1 sendok teh minyak kelapa + 1 liter air, kocok rata, semprotkan — mengubah pH permukaan daun sehingga spora tidak berkecambah.",
+                        "Abu kayu bakar halus ditaburkan tipis ke daun saat embun pagi masih ada, menghalangi perkecambahan spora karat."
                     ]
                 },
                 {
                     pattern: "blotch",
                     name: "Hawar Daun Jagung (Northern Corn Leaf Blight)",
                     cause: "Jamur Exserohilum turcicum",
-                    desc: "Bercak memanjang berbentuk seperti perahu berwarna abu-abu kecokelatan yang melebar 2-5 cm pada permukaan daun dan menjalar ke daun atas.",
+                    desc: "Bercak memanjang berbentuk seperti perahu berwarna abu-abu kecokelatan yang melebar 2-5 cm pada permukaan daun.",
                     tips: [
-                        "Bersihkan sisa-sisa tanaman (seresah) terinfeksi setelah panen.",
-                        "Atur jarak tanam agar tidak terlalu rapat.",
-                        "Aplikasikan fungisida berbahan aktif Mankozeb jika serangan mencapai daun tongkol.",
-                        "Pilih varietas tahan NCLB untuk tanam berikutnya."
+                        "Bersihkan seresah tanaman terinfeksi setelah panen dan komposkan jauh dari lahan.",
+                        "Atur jarak tanam cukup lebar agar angin bisa mengeringkan daun setelah hujan.",
+                        "Semprotkan larutan jahe-lengkuas atau kunyit sebagai antijamur alami."
+                    ],
+                    nabati: [
+                        "Fungisida nabati campuran: 100g jahe + 100g kunyit + 100g lengkuas, semua diparut, rebus dalam 3 liter air 15 menit, saring, encerkan 1:5 — tiga rempah lokal dengan kandungan antijamur tinggi.",
+                        "Larutan susu fermentasi (kefir/yoghurt): 1 bagian yoghurt + 9 bagian air, semprotkan ke daun — protein dan asam laktat menghambat pertumbuhan jamur.",
+                        "Kompos kotoran sapi matang dikocorkan ke tanah untuk memperkuat tanaman lewat peningkatan populasi mikrob menguntungkan."
                     ]
                 }
             ]
@@ -707,7 +843,12 @@
                 desc: "Daun lebar hijau cerah, renyah, tidak berlubang atau busuk basah.",
                 tips: [
                     "Jaga kelembapan media tanam secara konsisten.",
-                    "Gunakan pupuk organik cair (POC) untuk mempercepat pertumbuhan daun."
+                    "Gunakan kompos kotoran ayam/kambing matang sebagai pengganti pupuk kimia.",
+                    "Semprot pencegahan dengan air rebusan daun pepaya seminggu sekali."
+                ],
+                nabati: [
+                    "Siram kompos cair (POC) rumahan 1:15 tiap seminggu untuk nutrisi daun.",
+                    "Semprotkan air bawang merah encer (100g bawang merah + 2 liter air) sebagai pencegahan hama ulat."
                 ]
             },
             yellow: [
@@ -715,11 +856,16 @@
                     pattern: "patchy",
                     name: "Klorosis Antar Tulang Daun (Defisiensi Mg)",
                     cause: "Kekurangan Magnesium / unsur mikro",
-                    desc: "Jaringan di antara tulang daun menguning sementara tulang daun masih hijau, sehingga tampak pola kuning bergaris; umum pada daun tua.",
+                    desc: "Jaringan di antara tulang daun menguning sementara tulang daun masih hijau, tampak pola kuning bergaris; umum pada daun tua.",
                     tips: [
-                        "Semprot pupuk daun mengandung Mg (mis. MgSO4 / kiserit) 1-2 kali seminggu.",
-                        "Koreksi pH tanah; Mg sulit terserap pada tanah sangat masam.",
-                        "Tambahkan dolomit sesuai hasil uji tanah."
+                        "Semprotkan air rendaman abu dapur (kaya K dan Mg) ke daun 2x seminggu.",
+                        "Campurkan kompos kotoran ternak kaya mineral ke media tanam.",
+                        "Gunakan air cucian beras sebagai media siram — mengandung mineral dan vitamin B alami."
+                    ],
+                    nabati: [
+                        "Air abu dapur: 3 genggam abu dapur direndam 2 liter air semalam, saring, encerkan 1:5, semprot ke daun — sumber kalium dan magnesium alami.",
+                        "Air cucian beras difermentasi: rendam air cucian beras 3 hari, encerkan 1:5, siramkan ke media tanam tiap 5 hari.",
+                        "Kompos kotoran kambing: campurkan 1 kg kompos matang per 5 kg media tanam polybag untuk menambah mineral mikro."
                     ]
                 },
                 {
@@ -728,9 +874,14 @@
                     cause: "Defisiensi Nitrogen atau drainase buruk",
                     desc: "Daun tua menguning merata hingga seluruh helai pucat, pertumbuhan melambat, dan ukuran daun baru mengecil.",
                     tips: [
-                        "Berikan pupuk kompos matang atau POC kaya Nitrogen.",
+                        "Berikan kompos kotoran ayam matang atau POC rumahan kaya nitrogen.",
                         "Pastikan lubang drainase polybag/bedengan tidak tersumbat.",
-                        "Atur jadwal penyiraman agar media tidak jenuh air terus-menerus."
+                        "Siram air rendaman daun hijau (gamal/lamtoro) yang sudah difermentasi."
+                    ],
+                    nabati: [
+                        "POC nitrogen tinggi: 1 kg kotoran ayam + 5 liter air, fermentasi 5 hari tertutup, saring, encerkan 1:15, siram tiap seminggu.",
+                        "Air rendaman daun gamal/lamtoro: 500g daun segar diremas + direndam 5 liter air 1 malam, saring, encerkan 1:5, siramkan ke media.",
+                        "Campurkan 50% tanah + 30% kompos matang + 20% sekam padi untuk media polybag yang kaya hara dan gembur."
                     ]
                 }
             ],
@@ -741,10 +892,15 @@
                     cause: "Jamur Alternaria brassicae",
                     desc: "Bercak cokelat kehitaman melingkar dengan pola garis konsentris seperti papan target, tersebar terutama pada daun tua.",
                     tips: [
-                        "Pangkas dan musnahkan daun bergejala.",
-                        "Kurangi kelembapan dengan memperlebar jarak tanam.",
-                        "Aplikasikan fungisida nabati atau berbahan aktif Tembaga bila bercak bertambah.",
-                        "Hindari menyiram late sore agar daun tidak basah semalaman."
+                        "Pangkas dan musnahkan daun bergejala segera.",
+                        "Semprotkan larutan kunyit segar atau air rendaman daun sirsak.",
+                        "Hindari menyiram sore hari agar daun tidak basah semalaman.",
+                        "Jarangkan tanaman agar sirkulasi udara lebih baik."
+                    ],
+                    nabati: [
+                        "Fungisida kunyit: 200g kunyit segar diparut, peras (ambil cairannya), encerkan 1 bagian sari + 10 bagian air, semprot permukaan daun 2x seminggu.",
+                        "Air rendaman daun sirsak (50 lembar/5 liter air, semalam): semprotkan ke seluruh permukaan termasuk bawah daun.",
+                        "Campuran minyak kelapa murni + air (1 sdt minyak + 1 liter air + 1 sdt sabun cuci piring) dikocok lalu disemprotkan — lapisan minyak menghambat spora menempel."
                     ]
                 },
                 {
@@ -753,10 +909,15 @@
                     cause: "Bakteri Erwinia carotovora / Xanthomonas campestris",
                     desc: "Area cokelat gelap basah melebar dari luka atau tepi daun, jaringan melunak berbau, dan vena daun menghitam membentuk pola V.",
                     tips: [
-                        "Buang segera daun/tanaman busuk agar bakteri tidak menyebar lewat air.",
+                        "Buang segera daun/tanaman busuk agar bakteri tidak menyebar lewat air siraman.",
                         "Hindari penyiraman mengguyur yang memercikkan air antar tanaman.",
-                        "Sterilkan alat pangkas dan gunakan benih bebas patogen.",
-                        "Aplikasikan bakterisida tembaga pada awal serangan."
+                        "Sterilkan gunting/pisau dengan air panas atau abu setelah dipakai memotong.",
+                        "Gunakan benih dari tanaman sehat yang bebas bercak hitam."
+                    ],
+                    nabati: [
+                        "Bakterisida bawang merah + jahe: 200g bawang merah + 100g jahe ditumbuk, rendam 2 liter air semalam, saring, encerkan 1:5, semprot ke daun dan tanah sekitar.",
+                        "Larutan kunyit + daun sirih: 100g kunyit + 10 lembar daun sirih direbus dalam 2 liter air 10 menit, dinginkan, saring, semprotkan — kandungan antiseptik alami tinggi.",
+                        "Tabur abu dapur halus di sekitar pangkal tanaman untuk menjaga pH permukaan tanah dan menghambat pertumbuhan bakteri busuk."
                     ]
                 }
             ]
@@ -864,11 +1025,23 @@
 
         const leafTotal = green + yellow + brown;
 
-        // Validasi: foto harus benar-benar memuat daun yang dominan
+        // Validasi 1: piksel bertekstur "daun" harus dominan
         if (leafTotal < totalPx * 0.05) {
             return {
                 invalid: true,
                 message: 'Foto tidak dapat dianalisis. Pastikan daun tanaman mengisi sebagian besar bidang foto, pencahayaan cukup, dan bukan foto gelap / kosong.'
+            };
+        }
+
+        // Validasi 2: foto benda bukan tanaman cenderung punya komposisi
+        // warna yang jauh dari spektrum daun (sangat sedikit hijau, banyak abu-abu/biru/merah).
+        // Daun asli: hijau ≥ 10% dari total piksel gambar ATAU leafTotal ≥ 25% total.
+        const greenOfAll = green / totalPx;
+        const leafOfAll = leafTotal / totalPx;
+        if (greenOfAll < 0.08 && leafOfAll < 0.20) {
+            return {
+                invalid: true,
+                message: 'Objek di foto tampaknya bukan daun tanaman. Ambil foto langsung dari daun tanaman jarak 10-20 cm dengan cahaya cukup, hindari memfoto benda lain atau tanah kosong.'
             };
         }
 
@@ -1062,6 +1235,19 @@
             li.textContent = t;
             treatmentList.appendChild(li);
         });
+
+        // Seksi Solusi Nabati Lokal NTT
+        const nabatiBox = document.getElementById('nabatiBox');
+        const nabatiList = document.getElementById('nabatiList');
+        nabatiList.innerHTML = '';
+        const nabatiItems = (category !== 'invalid' && entry && Array.isArray(entry.nabati))
+            ? entry.nabati : [];
+        nabatiItems.forEach(function (n) {
+            const li = document.createElement('li');
+            li.textContent = n;
+            nabatiList.appendChild(li);
+        });
+        nabatiBox.style.display = nabatiItems.length ? 'block' : 'none';
 
         // Daftar diagnosis pembanding dengan gejala serupa (offline)
         const altListEl = document.getElementById('altList');
