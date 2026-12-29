@@ -322,6 +322,68 @@
             margin-right: 4px;
         }
 
+        /* Tab Mode */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .mode-tab {
+            padding: 10px 8px;
+            border: 2px solid #c8e6c9;
+            border-radius: 10px;
+            background: #f9fbe7;
+            color: var(--muted);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .identifikasi-info {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            border: 1.5px solid #a5d6a7;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text);
+            margin-top: 10px;
+        }
+
+        /* Kartu hasil identifikasi tanaman */
+        .identifikasi-card {
+            background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 10px;
+        }
+
+        .identifikasi-card h4 {
+            font-size: 0.88rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .identifikasi-card p {
+            font-size: 0.86rem;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        .pigmen-section {
+            margin: 10px 0;
+        }
+
         .mode-note {
             font-size: 0.74rem;
             color: var(--muted);
@@ -372,14 +434,37 @@
 
 <div class="container">
     <div class="card">
-        <label class="form-label" for="plantType">1. Pilih Komoditas Tanaman:</label>
-        <select id="plantType">
-            <option value="cabai">Cabai (Capsicum annuum)</option>
-            <option value="tomat">Tomat (Solanum lycopersicum)</option>
-            <option value="padi">Padi (Oryza sativa)</option>
-            <option value="jagung">Jagung (Zea mays)</option>
-            <option value="sawi">Sawi / Sayuran Daun</option>
-        </select>
+        <label class="form-label">1. Pilih Mode Aplikasi:</label>
+        <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="tabDeteksi" onclick="setMode('deteksi')">🔬 Deteksi Penyakit</button>
+            <button type="button" class="mode-tab" id="tabIdentifikasi" onclick="setMode('identifikasi')">🌿 Identifikasi Tanaman</button>
+        </div>
+
+        <div id="panelDeteksi">
+            <label class="form-label" style="margin-top:12px;" for="plantType">Pilih Komoditas Tanaman:</label>
+            <select id="plantType">
+                <optgroup label="Sayuran & Hortikultura">
+                    <option value="cabai">Cabai (Capsicum annuum)</option>
+                    <option value="tomat">Tomat (Solanum lycopersicum)</option>
+                    <option value="sawi">Sawi / Sayuran Daun</option>
+                </optgroup>
+                <optgroup label="Tanaman Pangan">
+                    <option value="padi">Padi (Oryza sativa)</option>
+                    <option value="jagung">Jagung (Zea mays)</option>
+                    <option value="porang">Porang (Amorphophallus muelleri)</option>
+                </optgroup>
+                <optgroup label="Tanaman Perkebunan NTT">
+                    <option value="cengkeh">Cengkeh (Syzygium aromaticum)</option>
+                    <option value="cokelat">Cokelat / Kakao (Theobroma cacao)</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div id="panelIdentifikasi" style="display:none;">
+            <div class="identifikasi-info">
+                🔎 Foto tanaman, daun, buah, hewan, atau benda apapun — AI akan mengenali apa yang ada di foto dan memberikan informasi lengkapnya.
+            </div>
+        </div>
 
         <details>
             <summary>⚙️ API Key Gemini Pribadi (Cadangan)</summary>
@@ -416,7 +501,7 @@
             🔍 Analisis Penyakit Sekarang
         </button>
 
-        <p class="mode-note">
+        <p class="mode-note" id="modeNote">
             ℹ️ Analisis dijalankan berurutan otomatis: <b>Server AI Gemini</b> (langsung jadi untuk semua pengguna saat online di Vercel),
             lalu <b>key pribadi</b> bila server tidak tersedia, dan terakhir <b>Sensor Pigmen Offline</b> sebagai cadangan —
             sehingga aplikasi selalu menghasilkan jawaban.
@@ -469,6 +554,29 @@
         </details>
     </div>
 
+    <!-- Kartu hasil mode Identifikasi Tanaman -->
+    <div class="card" id="identifikasiCard" style="display:none; border-left: 5px solid #2e7d32;">
+        <span class="badge badge-success" id="identBadge">TERIDENTIFIKASI</span>
+        <div class="mode-tag">Metode: AI Gemini — Identifikasi Visual</div>
+        <div class="result-title" id="identNama">-</div>
+        <div class="result-latin" id="identLatin">-</div>
+
+        <div class="identifikasi-card" id="identInfoBox" style="display:none;">
+            <h4>📖 Informasi Umum:</h4>
+            <p id="identDesc"></p>
+        </div>
+
+        <div class="identifikasi-card" id="identManfaatBox" style="display:none; background: linear-gradient(135deg,#e8f5e9,#f9fbe7); margin-top:8px;">
+            <h4>✅ Manfaat / Kegunaan:</h4>
+            <p id="identManfaat"></p>
+        </div>
+
+        <div class="identifikasi-card" id="identPerawatanBox" style="display:none; background: linear-gradient(135deg,#fff8e1,#fffde7); margin-top:8px;">
+            <h4>🌱 Tips Perawatan / Catatan Penting:</h4>
+            <p id="identPerawatan"></p>
+        </div>
+    </div>
+
     <footer class="app-footer">
         🌿 <b>AGRO-LESTARI KUWUS</b> — media edukasi deteksi dini penyakit tanaman.<br>
         Hasil analisis bersifat <b>estimatif dan edukatif</b>, bukan pengganti diagnosis laboratorium.
@@ -488,10 +596,31 @@
     // Menyimpan gambar yang sudah dikompresi agar ringan diproses di HP Android
     let compressedBase64 = "";
 
+    // Mode aktif: 'deteksi' | 'identifikasi'
+    let appMode = 'deteksi';
+
+    function setMode(mode) {
+        appMode = mode;
+        document.getElementById('tabDeteksi').classList.toggle('active', mode === 'deteksi');
+        document.getElementById('tabIdentifikasi').classList.toggle('active', mode === 'identifikasi');
+        document.getElementById('panelDeteksi').style.display = mode === 'deteksi' ? 'block' : 'none';
+        document.getElementById('panelIdentifikasi').style.display = mode === 'identifikasi' ? 'block' : 'none';
+        document.getElementById('btnAnalyze').innerHTML = mode === 'deteksi'
+            ? '🔍 Analisis Penyakit Sekarang'
+            : '🌿 Identifikasi Sekarang';
+        document.getElementById('modeNote').innerHTML = mode === 'deteksi'
+            ? 'ℹ️ Analisis dijalankan berurutan otomatis: <b>Server AI Gemini</b> (langsung jadi untuk semua pengguna saat online di Vercel), lalu <b>key pribadi</b> bila server tidak tersedia, dan terakhir <b>Sensor Pigmen Offline</b> sebagai cadangan — sehingga aplikasi selalu menghasilkan jawaban.'
+            : 'ℹ️ Mode <b>Identifikasi</b> menggunakan AI Gemini untuk mengenali tanaman, hewan, buah, atau benda apapun dari foto. Membutuhkan koneksi internet.';
+        document.getElementById('resultCard').style.display = 'none';
+        document.getElementById('identifikasiCard').style.display = 'none';
+        placeholderText.style.display = 'block';
+        previewImg.style.display = 'none';
+        btnAnalyze.style.display = 'none';
+        compressedBase64 = '';
+    }
+
     // Mode analisis yang terakhir dipakai: 'server' | 'userkey' | 'offline'
     let lastAnalysisMode = 'offline';
-
-    const plantDatabase = {
         cabai: {
             healthy: {
                 name: "Tanaman Cabai Sehat",
@@ -922,6 +1051,58 @@
                 }
             ]
         }
+        },
+        cengkeh: {
+            healthy: {
+                name: "Tanaman Cengkeh Sehat",
+                cause: "Pertumbuhan vegetatif normal, daun hijau mengkilap",
+                desc: "Daun cengkeh berwarna hijau tua mengkilap, permukaan licin, tidak ada bercak atau perubahan warna yang mencurigakan.",
+                tips: ["Lakukan pemangkasan cabang kering setiap awal musim kemarau.", "Berikan kompos kotoran ternak di lingkaran tajuk pohon.", "Jaga kebersihan kebun dari gulma yang bisa menjadi inang hama."],
+                nabati: ["Siram larutan MOL buah lokal encer 1:20 di sekitar perakaran setiap bulan.", "Semprot air rebusan daun mimba encer sebagai pencegahan hama penggerek."]
+            },
+            yellow: [
+                { pattern: "patchy", name: "Penyakit Mati Cabang / Embun Jelaga", cause: "Jamur Colletotrichum sp. / Meliola sp. (dipicu kutu perisai)", desc: "Daun menguning tidak merata disertai lapisan hitam seperti jelaga di permukaan. Ranting muda bisa mengering.", tips: ["Semprot larutan sabun + minyak kelapa encer untuk membunuh kutu perisai.", "Pangkas ranting terserang dan bakar di luar kebun.", "Bersihkan jelaga dengan kain basah lalu semprotkan larutan bawang putih."], nabati: ["Pestisida kutu perisai: 200g bawang putih diblender + 2 liter air, saring, encerkan 1:5, tambah 1 sdt sabun colek, semprotkan ke seluruh batang.", "Minyak kelapa murni 1 sdt + 1 liter air + sabun colek dikocok lalu disemprotkan."] },
+                { pattern: "widespread", name: "Klorosis / Defisiensi Hara Cengkeh", cause: "Kekurangan unsur N, Mg, atau Fe pada tanah kering NTT", desc: "Daun tua menguning merata dari bawah ke atas; pertumbuhan tunas baru melambat. Umum di musim kemarau panjang NTT.", tips: ["Berikan kompos kotoran sapi matang 10-15 kg per pohon di lingkaran tajuk.", "Mulsa serasah daun tebal 10 cm untuk menjaga kelembapan tanah.", "Semprot pupuk daun organik dari air cucian beras fermentasi 2x sebulan."], nabati: ["Air cucian beras fermentasi: rendam 3 hari, encerkan 1:5, semprotkan ke daun dan siramkan ke tanah.", "Kompos daun gamal/lamtoro: benamkan 5 kg daun gamal cacah per pohon di awal musim hujan."] }
+            ],
+            brown: [
+                { pattern: "scattered", name: "Penyakit Cacar Daun Cengkeh", cause: "Jamur Phyllosticta sp.", desc: "Bercak cokelat kecil bulat tersebar di daun, dikelilingi tepi kuning. Daun gugur lebih awal jika serangan parah.", tips: ["Kumpulkan dan musnahkan daun gugur terserang.", "Semprot fungisida nabati daun sirsak atau kunyit secara rutin.", "Perbaiki drainase di sekitar pohon."], nabati: ["Fungisida daun sirsak: 100 lembar direndam 10 liter air semalam, saring, semprotkan ke tajuk.", "Larutan kunyit: 300g kunyit diparut, peras, encerkan 1:15, semprot 2x seminggu."] },
+                { pattern: "blotch", name: "Penyakit Busuk Batang Cengkeh (Sumbu Hitam)", cause: "Jamur Phytophthora cinnamomi / Valsa eugeniae", desc: "Bercak cokelat kehitaman melebar di batang dan ranting utama; kulit batang membusuk basah. Pohon bisa mati mendadak.", tips: ["Hindari melukai kulit batang saat membersihkan kebun.", "Perbaiki drainase kebun.", "Olesi bagian batang terinfeksi dengan campuran kapur sirih + abu dapur.", "Hindari menumpuk serasah basah di pangkal batang."], nabati: ["Pasta antibusuk: kapur sirih + abu dapur + kunyit parut diaduk kental, oleskan tebal ke luka batang.", "Siramkan larutan Trichoderma (sekam padi tua + kotoran sapi fermentasi 1 minggu) ke tanah sekeliling pohon."] }
+            ]
+        },
+        cokelat: {
+            healthy: {
+                name: "Tanaman Kakao / Cokelat Sehat",
+                cause: "Pertumbuhan generatif dan vegetatif normal",
+                desc: "Daun muda berwarna merah muda (flush normal), daun tua hijau tua mengkilap, tidak ada bercak atau busuk buah.",
+                tips: ["Lakukan pemangkasan sanitasi rutin dan buang tunas air.", "Berikan kompos kotoran ternak 5 kg per pohon di awal dan akhir musim hujan.", "Pantau buah setiap minggu untuk deteksi hama penggerek buah kakao (PBK) dini."],
+                nabati: ["Semprot larutan kulit buah kakao fermentasi encer sebagai biopestisida.", "Pasang perangkap feromon PBK dari buah kakao busuk dalam botol plastik berlubang."]
+            },
+            yellow: [
+                { pattern: "patchy", name: "Vascular Streak Dieback (VSD)", cause: "Jamur Oncobasidium theobromae", desc: "Daun muda menguning dengan bintik hijau tersebar (pola mozaik), ranting mengering dari ujung ke pangkal.", tips: ["Pangkas ranting bergejala 30 cm di bawah batas gejala, langsung bakar.", "Olesi bekas potongan dengan pasta kapur sirih + abu dapur.", "Perketat sanitasi kebun."], nabati: ["Pasta penutup luka: kapur sirih + kunyit parut + minyak kelapa diaduk kental, oleskan ke seluruh bekas potongan.", "Siramkan larutan bawang merah encer (200g/5 liter) ke perakaran."] },
+                { pattern: "widespread", name: "Defisiensi Kalium / Kekeringan Kakao", cause: "Kekurangan unsur K atau stres kekeringan musim kemarau NTT", desc: "Daun tua menguning dari tepi ke dalam, ujung dan tepi daun mengering kecokelatan; gugur prematur.", tips: ["Mulsa tebal 10-15 cm serasah daun kering di lingkaran tajuk.", "Berikan abu dapur/sekam bakar kaya Kalium di sekitar perakaran.", "Siram air cucian beras fermentasi seminggu sekali di musim kemarau."], nabati: ["Pupuk Kalium organik: tabur 2-3 kg abu dapur + sekam bakar per pohon di lingkaran tajuk.", "Mulsa serasah daun 15 cm untuk mengurangi penguapan tanah."] }
+            ],
+            brown: [
+                { pattern: "scattered", name: "Busuk Buah Kakao (Black Pod Disease)", cause: "Jamur Phytophthora palmivora", desc: "Bercak cokelat kehitaman berminyak muncul di buah, berkembang cepat hingga seluruh buah membusuk hitam.", tips: ["Panen sanitasi: petik semua buah busuk dan terinfeksi, kubur atau bakar jauh dari kebun.", "Lakukan panen setiap 1-2 minggu.", "Pangkas tajuk agar sirkulasi udara baik."], nabati: ["Fungisida nabati: rebus daun sirih + kulit batang pohon lokal dalam 5 liter air 20 menit, saring, encerkan 1:3, semprot ke buah dan daun.", "Tabur abu kayu bakar halus ke buah muda sebagai lapisan pelindung fisik."] },
+                { pattern: "blotch", name: "Antraknosa Daun Kakao", cause: "Jamur Colletotrichum gloeosporioides", desc: "Bercak cokelat besar tak beraturan pada daun tua dengan tepi gelap; jaringan tengah bercak mengering dan mudah robek.", tips: ["Kumpulkan daun jatuh terinfeksi dan musnahkan.", "Kurangi kelembapan tajuk dengan pemangkasan rutin.", "Semprot fungisida nabati jahe-kunyit-lengkuas ke tajuk."], nabati: ["Campuran tiga rempah: 150g jahe + 150g kunyit + 150g lengkuas diparut, rebus 3 liter air 15 menit, saring, encerkan 1:5, semprotkan.", "Air rendaman daun sirsak (100 lembar/10 liter, semalam) disemprotkan 2x seminggu."] }
+            ]
+        },
+        porang: {
+            healthy: {
+                name: "Tanaman Porang Sehat",
+                cause: "Pertumbuhan umbi dan daun normal",
+                desc: "Batang tegak berwarna hijau atau berbintik putih, daun majemuk lebar hijau segar, tidak ada bercak atau busuk basah.",
+                tips: ["Porang ideal ditanam di bawah naungan pohon (40-60%) — cocok tumpang sari dengan cengkeh/cokelat.", "Berikan kompos kotoran ternak 3 kg per lubang tanam.", "Jaga drainase — umbi porang mudah busuk jika tanah tergenang."],
+                nabati: ["Siram larutan MOL bonggol pisang fermentasi 7 hari encer 1:15 untuk merangsang pertumbuhan umbi.", "Tabur abu sekam di permukaan tanah untuk mencegah hama tanah."]
+            },
+            yellow: [
+                { pattern: "widespread", name: "Klorosis / Defisiensi Nitrogen Porang", cause: "Kekurangan unsur N atau penanaman di tanah terlalu padat", desc: "Daun memucat kekuningan merata; pertumbuhan batang melambat dan ukuran umbi kecil.", tips: ["Tambahkan kompos kotoran ayam matang 2 kg per tanaman.", "Gemburkan tanah di sekitar batang secara berkala.", "Siram POC kotoran ayam encer 1:15 setiap 2 minggu."], nabati: ["POC kotoran ayam: 2 kg kotoran ayam + 10 liter air, fermentasi 5 hari, saring, encerkan 1:15, siram.", "Daun gamal dicacah dan dibenamkan dangkal sebagai pupuk hijau cepat kaya N."] },
+                { pattern: "patchy", name: "Mosaik Virus Porang", cause: "Potyviridae sp. (ditularkan kutu daun)", desc: "Pola kuning-hijau tidak merata seperti mosaik pada helaian daun; daun berkerut dan tumbuh tidak normal.", tips: ["Cabut dan musnahkan tanaman bergejala parah.", "Kendalikan kutu daun dengan semprotan bawang putih tumbuk.", "Gunakan bibit umbi dari tanaman sehat."], nabati: ["Pestisida kutu daun: 150g bawang putih tumbuk direndam 2 liter air semalam, saring, encerkan 1:8, semprot ke bawah daun.", "Tabur abu dapur di sekitar pangkal batang untuk mengusir semut."] }
+            ],
+            brown: [
+                { pattern: "blotch", name: "Busuk Batang / Busuk Umbi Porang", cause: "Jamur Sclerotium rolfsii / Pythium sp.", desc: "Batang pangkal membusuk basah berwarna cokelat kehitaman, tanaman layu tiba-tiba; umbi membusuk lunak berbau.", tips: ["Perbaiki drainase segera, angkat tanaman dan gali umbi yang terinfeksi.", "Jangan menanam kembali porang di lubang yang sama.", "Tabur abu dapur tebal di sekitar pangkal batang setiap awal musim hujan."], nabati: ["Trichoderma lokal: sekam padi tua + kotoran sapi (1:2), berawa 1 minggu, kocorkan ke lubang tanam.", "Tabur 500g abu dapur per tanaman di sekitar pangkal dan campurkan dangkal ke tanah."] },
+                { pattern: "scattered", name: "Bercak Daun Porang", cause: "Jamur Cercospora sp. / Colletotrichum sp.", desc: "Bercak cokelat kecil tersebar di helaian daun; pada serangan berat daun mengering prematur.", tips: ["Pastikan jarak tanam cukup agar daun tidak saling bersentuhan.", "Semprot fungisida nabati kunyit atau daun sirsak.", "Jangan menyiram dari atas daun."], nabati: ["Fungisida kunyit: 200g kunyit diparut, peras cairannya, encerkan 1:10, semprot ke daun 2x seminggu.", "Air rendaman daun sirsak (50 lembar/5 liter semalam) disemprotkan ke seluruh permukaan daun."] }
+            ]
+        }
     };
 
     /* ===================== UTILITAS GAMBAR ===================== */
@@ -1143,7 +1324,10 @@
             tomat: 'Tomat (Solanum lycopersicum)',
             padi: 'Padi (Oryza sativa)',
             jagung: 'Jagung (Zea mays)',
-            sawi: 'Sawi / sayuran daun (Brassica juncea)'
+            sawi: 'Sawi / sayuran daun (Brassica juncea)',
+            cengkeh: 'Cengkeh (Syzygium aromaticum)',
+            cokelat: 'Kakao / Cokelat (Theobroma cacao)',
+            porang: 'Porang (Amorphophallus muelleri)'
         };
 
         const prompt =
@@ -1194,7 +1378,7 @@
             res = await fetch('/api/gemini', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ imageBase64: compressedBase64, plant: plantKey }),
+                body: JSON.stringify({ imageBase64: compressedBase64, plant: plantKey, mode: appMode }),
                 signal: controller.signal
             });
         } catch (fetchErr) {
@@ -1209,10 +1393,47 @@
                 (json && json.message ? json.message : 'Respons tidak valid')
             );
         }
-        return json.ai;
+        return json;
     }
 
-    /* ===================== RENDER HASIL ===================== */
+    /* ===================== RENDER IDENTIFIKASI ===================== */
+
+    function renderIdentifikasi(result) {
+        const iCard = document.getElementById('identifikasiCard');
+        const badge = document.getElementById('identBadge');
+        const nama = document.getElementById('identNama');
+        const latin = document.getElementById('identLatin');
+        const desc = document.getElementById('identDesc');
+        const manfaat = document.getElementById('identManfaat');
+        const perawatan = document.getElementById('identPerawatan');
+
+        const kat = result.kategori || 'lainnya';
+        const katLabel = {
+            tanaman: '🌿 TANAMAN', hewan: '🐾 HEWAN', buah: '🍎 BUAH/BIJI',
+            makanan: '🍽️ MAKANAN', benda: '📦 BENDA', manusia: '👤 MANUSIA',
+            pemandangan: '🏞️ PEMANDANGAN', lainnya: '🔍 TERIDENTIFIKASI'
+        };
+        badge.textContent = katLabel[kat] || '🔍 TERIDENTIFIKASI';
+        badge.className = 'badge ' + (kat === 'tanaman' || kat === 'buah' ? 'badge-success' : 'badge-warning');
+
+        nama.textContent = result.nama || '-';
+        latin.textContent = result.nama_ilmiah ? result.nama_ilmiah : '';
+
+        const infoBox = document.getElementById('identInfoBox');
+        const manfaatBox = document.getElementById('identManfaatBox');
+        const perawatanBox = document.getElementById('identPerawatanBox');
+
+        if (result.deskripsi) { desc.textContent = result.deskripsi; infoBox.style.display = 'block'; } else { infoBox.style.display = 'none'; }
+        if (result.manfaat)   { manfaat.textContent = result.manfaat; manfaatBox.style.display = 'block'; } else { manfaatBox.style.display = 'none'; }
+        if (result.perawatan) { perawatan.textContent = result.perawatan; perawatanBox.style.display = 'block'; } else { perawatanBox.style.display = 'none'; }
+
+        document.getElementById('resultCard').style.display = 'none';
+        iCard.style.display = 'block';
+        loader.style.display = 'none';
+        iCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ===================== RENDER HASIL DETEKSI ===================== */
 
     // Memilih diagnosis paling cocok dari daftar kandidat berdasarkan pola piksel.
     // Entry tunggal (mis. "healthy") tetap didukung.
@@ -1367,13 +1588,35 @@
         let aiResult = null;
 
         try {
-            aiResult = await analyzeWithBackend(plantKey);
+            const serverResp = await analyzeWithBackend(plantKey);
             lastAnalysisMode = 'server';
+
+            // Mode identifikasi — render langsung dan selesai
+            if (appMode === 'identifikasi' && serverResp.mode === 'identifikasi') {
+                renderIdentifikasi(serverResp.result);
+                return;
+            }
+            aiResult = serverResp.ai || null;
         } catch (err) {
             const errMsg = err && err.message ? err.message : String(err);
             console.warn('Server AI tidak tersedia:', errMsg);
             loaderText.textContent = 'Server AI gagal: ' + errMsg.slice(0, 120) + ' — beralih ke offline...';
             await new Promise(function (r) { setTimeout(r, 3000); });
+        }
+
+        // Mode identifikasi tanpa server → tidak bisa offline
+        if (appMode === 'identifikasi' && !aiResult) {
+            loader.style.display = 'none';
+            document.getElementById('identifikasiCard').style.display = 'block';
+            document.getElementById('identBadge').textContent = 'GAGAL';
+            document.getElementById('identBadge').className = 'badge badge-warning';
+            document.getElementById('identNama').textContent = 'Tidak Dapat Diidentifikasi';
+            document.getElementById('identLatin').textContent = '';
+            document.getElementById('identInfoBox').style.display = 'block';
+            document.getElementById('identDesc').textContent = 'Mode Identifikasi membutuhkan koneksi internet ke Server AI. Pastikan terhubung internet dan coba lagi.';
+            document.getElementById('identManfaatBox').style.display = 'none';
+            document.getElementById('identPerawatanBox').style.display = 'none';
+            return;
         }
 
         if (!aiResult && apiKey) {
