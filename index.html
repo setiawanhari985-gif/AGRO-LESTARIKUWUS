@@ -1189,21 +1189,27 @@
     async function analyzeWithBackend(plantKey) {
         const controller = new AbortController();
         const timer = setTimeout(function () { controller.abort(); }, 30000);
+        let res, json;
         try {
-            const res = await fetch('/api/gemini', {
+            res = await fetch('/api/gemini', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ imageBase64: compressedBase64, plant: plantKey }),
                 signal: controller.signal
             });
-            const json = await res.json().catch(function () { return null; });
-            if (!res.ok || !json || !json.ok) {
-                throw new Error(json && json.message ? json.message : 'Server AI tidak merespons');
-            }
-            return json.ai;
-        } finally {
+        } catch (fetchErr) {
             clearTimeout(timer);
+            throw new Error('Fetch gagal: ' + (fetchErr.message || fetchErr));
         }
+        clearTimeout(timer);
+        try { json = await res.json(); } catch (e) { json = null; }
+        if (!res.ok || !json || !json.ok) {
+            throw new Error(
+                'HTTP ' + res.status + ' — ' +
+                (json && json.message ? json.message : 'Respons tidak valid')
+            );
+        }
+        return json.ai;
     }
 
     /* ===================== RENDER HASIL ===================== */
@@ -1364,7 +1370,10 @@
             aiResult = await analyzeWithBackend(plantKey);
             lastAnalysisMode = 'server';
         } catch (err) {
-            console.warn('Server AI tidak tersedia:', err.message);
+            const errMsg = err && err.message ? err.message : String(err);
+            console.warn('Server AI tidak tersedia:', errMsg);
+            loaderText.textContent = 'Server AI gagal: ' + errMsg.slice(0, 120) + ' — beralih ke offline...';
+            await new Promise(function (r) { setTimeout(r, 3000); });
         }
 
         if (!aiResult && apiKey) {
