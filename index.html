@@ -1355,18 +1355,12 @@
             stats = { invalid: true, message: 'Gagal membaca data piksel gambar. Coba ambil foto ulang.' };
         }
 
-        if (stats.invalid) {
-            renderResult(plantKey, 'invalid', stats, null);
-            return;
-        }
+        loaderText.textContent = 'Menghubungi Server AI...';
 
-        loaderText.textContent = 'Menghitung komposisi pigmen...';
-
-        // Urutan analisis AI: server Vercel -> key pribadi -> offline
+        // Urutan: AI server → key pribadi → baru validasi offline + sensor pigmen
         let aiResult = null;
 
         try {
-            loaderText.textContent = 'Menghubungi Server AI...';
             aiResult = await analyzeWithBackend(plantKey);
             lastAnalysisMode = 'server';
         } catch (err) {
@@ -1379,17 +1373,27 @@
                 aiResult = await analyzeWithGemini(apiKey, plantKey);
                 lastAnalysisMode = 'userkey';
             } catch (err) {
-                console.warn('Gemini key pribadi gagal, memakai mode offline:', err.message);
+                console.warn('Gemini key pribadi gagal:', err.message);
             }
         }
 
-        if (aiResult && aiResult.status === 'invalid') {
-            lastAnalysisMode = 'offline';
-            renderResult(plantKey, 'invalid', { message: aiResult.desc || aiResult.name || 'AI menilai foto bukan daun tanaman yang jelas.' }, null);
-            return;
+        // Kalau AI berhasil menjawab, gunakan hasilnya
+        if (aiResult) {
+            if (aiResult.status === 'invalid') {
+                renderResult(plantKey, 'invalid', {
+                    message: aiResult.desc || 'AI menilai foto bukan daun tanaman yang jelas.'
+                }, null);
+                return;
+            }
+            if (aiResult.status === 'healthy' || aiResult.status === 'yellow' || aiResult.status === 'brown') {
+                renderResult(plantKey, aiResult.status, stats, aiResult);
+                return;
+            }
         }
-        if (aiResult && (aiResult.status === 'healthy' || aiResult.status === 'yellow' || aiResult.status === 'brown')) {
-            renderResult(plantKey, aiResult.status, stats, aiResult);
+
+        // Fallback: tidak ada AI → baru pakai validasi dan sensor pigmen offline
+        if (stats.invalid) {
+            renderResult(plantKey, 'invalid', stats, null);
             return;
         }
 
